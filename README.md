@@ -17,7 +17,7 @@ Compatibility checks should explain their results and be demonstrated with valid
 
 ## System Architecture
 
-The design uses a shared `Models.h` header for the domain types. Feature modules can include the same model definitions while being developed independently, helping separate responsibilities and reduce conflicts when team members work in parallel.
+The design keeps domain types in individual headers under `include/models/`, with their source files under `src/models/`. Feature modules have their own headers in `include/` and implementations in `src/`, keeping model definitions and application services organized separately.
 
 ### Planned classes
 
@@ -28,6 +28,8 @@ The design uses a shared `Models.h` header for the domain types. Feature modules
 | `Customer` | Customer identity and order-related data. |
 | `Product` | Product details, price, inventory, and component specifications. |
 | `Order` | Purchased items, customer association, and order state. |
+| `OrderItem` | A product and quantity contained in an order. |
+| `CompatibilityRule` | A rule used to validate component compatibility. |
 | `Report` | Report data, including low-stock results. |
 | `CatalogManager` | Product lookup, catalog CRUD, stock and price changes, and low-stock reporting. |
 | `CompatibilityEngine` | Component specifications and compatibility validation. |
@@ -49,19 +51,36 @@ store_management_system/
 │   ├── orders.dat
 │   └── compatibility.dat
 ├── include/
-│   ├── Models.h
 │   ├── CatalogManager.h
+│   ├── CliApp.h
 │   ├── CompatibilityEngine.h
+│   ├── CompatibilityRule.h
 │   ├── CustomerCheckout.h
 │   ├── OrderPersistence.h
-│   └── CliApp.h
+│   ├── Report.h
+│   └── models/
+│       ├── Admin.h
+│       ├── Customer.h
+│       ├── Order.h
+│       ├── OrderItem.h
+│       ├── Product.h
+│       └── User.h
 └── src/
     ├── main.cpp
     ├── CatalogManager.cpp
+    ├── CliApp.cpp
     ├── CompatibilityEngine.cpp
+    ├── CompatibilityRule.cpp
     ├── CustomerCheckout.cpp
     ├── OrderPersistence.cpp
-    └── CliApp.cpp
+    ├── Report.cpp
+    └── models/
+        ├── Admin.cpp
+        ├── Customer.cpp
+        ├── Order.cpp
+        ├── OrderItem.cpp
+        ├── Product.cpp
+        └── User.cpp
 ```
 
 ## Data Persistence

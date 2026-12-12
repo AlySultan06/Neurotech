@@ -1,0 +1,28 @@
+#pragma once
+
+#include "models/OrderItem.h"
+
+#include <string>
+#include <vector>
+
+class CatalogManager;
+class Order;
+class Report;
+
+class OrderPersistence {
+private:
+    Order* orderHead;
+    int nextOrderId;
+    CatalogManager& catalog;
+    std::string ordersFile;
+
+public:
+    std::string recordOrder(std::string customerId, const std::vector<OrderItem>& items);
+    Order* findOrder(std::string orderId);
+    bool returnProduct(std::string customerId, std::string orderId, std::string productId, int qty);
+    Report getReceipt(std::string customerId);
+    int countOrders(std::string customerId);
+    bool hasReturnableOrders(std::string productId);
+    bool loadOrders();
+    bool saveOrders();
+};

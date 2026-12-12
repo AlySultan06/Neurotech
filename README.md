@@ -39,6 +39,204 @@ The design keeps domain types in individual headers under `include/models/`, wit
 
 `main.cpp` provides the entry point and application lifecycle.
 
+### Class diagram
+
+```mermaid
+classDiagram
+    direction LR
+
+    class User {
+        <<abstract>>
+        #userId: string
+        #name: string
+        #username: string
+        #password: string
+        +User(userId: string, name: string, username: string, password: string)
+        +getUserId() string
+        +getName() string
+        +getUsername() string
+        +getRole() string
+        +authenticate(password: string) bool
+    }
+
+    class Admin {
+        +next: Admin* = nullptr
+        +Admin(userId: string, name: string, username: string, password: string)
+        +getRole() string
+    }
+
+    class Customer {
+        -orderIds: vector~string~
+        +next: Customer* = nullptr
+        +Customer(userId: string, name: string, username: string, password: string)
+        +getRole() string
+        +getOrderHistory() vector~string~
+        +addOrder(orderId: string) void
+        +removeOrder(orderId: string) bool
+        +getOrderCount() int
+    }
+
+    class Product {
+        -productId: string
+        -name: string
+        -category: string
+        -unitPrice: double
+        -stockQuantity: int
+        -specs: map~string,string~
+        +next: Product* = nullptr
+        +Product(productId: string, name: string, category: string, unitPrice: double, stockQuantity: int, specs: map~string,string~)
+        +getProductId() string
+        +getName() string
+        +getCategory() string
+        +getUnitPrice() double
+        +getStockQuantity() int
+        +getSpecifications() map~string,string~
+        +setUnitPrice(price: double) void
+        +setStockQuantity(quantity: int) void
+    }
+
+    class Order {
+        -orderId: string
+        -customerId: string
+        -orderItems: vector~OrderItem~
+        -status: string
+        +next: Order* = nullptr
+        +Order(orderId: string, customerId: string)
+        +getOrderId() string
+        +getCustomerId() string
+        +getStatus() string
+        +addItem(item: const OrderItem&) bool
+        +returnItem(productId: string, qty: int) bool
+        +calculateTotal() double
+    }
+
+    class OrderItem {
+        -productId: string
+        -productNameAtPurchase: string
+        -unitPriceAtPurchase: double
+        -quantity: int
+        -returnedQuantity: int = 0
+        +OrderItem(productId: string, productNameAtPurchase: string, unitPriceAtPurchase: double, quantity: int)
+        +getProductId() string
+        +getProductNameAtPurchase() string
+        +getUnitPriceAtPurchase() double
+        +getQuantity() int
+        +getReturnedQuantity() int
+        +getRemainingQuantity() int
+        +calculateSubtotal() double
+        +returnQuantity(qty: int) bool
+    }
+
+    class CompatibilityRule {
+        +categoryA: string
+        +categoryB: string
+        +specField: string
+        +next: CompatibilityRule* = nullptr
+    }
+
+    class Report {
+        +title: string
+        +body: string
+    }
+
+    class CatalogManager {
+        -productHead: Product*
+        -nextProductId: int
+        -productsFile: string
+        +addProduct(details: const Product&) string
+        +findProduct(id: string) Product*
+        +findProduct(id: string) const Product*
+        +updateProduct(id: string, details: const Product&) bool
+        +deleteProduct(id: string) bool
+        +updateStock(id: string, change: int) bool
+        +displayProducts(availableOnly: bool) void
+        +lowStockReport(threshold: int) Report
+        +loadProducts() bool
+        +saveProducts() bool
+        -validateProduct(details: const Product&) bool
+    }
+
+    class CompatibilityEngine {
+        -catalog: const CatalogManager&
+        -ruleHead: CompatibilityRule*
+        -rulesFile: string
+        +checkCompatibility(idA: string, idB: string, reason: string&) bool
+        +loadRules() bool
+        +saveRules() bool
+        -findRule(categoryA: string, categoryB: string) const CompatibilityRule*
+        -getSpecValue(product: const Product&, field: string) string
+    }
+
+    class CustomerCheckout {
+        -customerHead: Customer*
+        -adminHead: Admin*
+        -nextCustomerId: int
+        -catalog: CatalogManager&
+        -orders: OrderPersistence&
+        -accountsFile: string
+        +registerCustomer(name: string, username: string, password: string) string
+        +authenticateCustomer(username: string, password: string) const Customer*
+        +authenticateAdmin(username: string, password: string) const Admin*
+        +findCustomer(id: string) const Customer*
+        +purchaseProduct(customerId: string, productId: string, qty: int) bool
+        +getReceipt(customerId: string) Report
+        +loadAccounts() bool
+        +saveAccounts() bool
+    }
+
+    class OrderPersistence {
+        -orderHead: Order*
+        -nextOrderId: int
+        -catalog: CatalogManager&
+        -ordersFile: string
+        +recordOrder(customerId: string, items: const vector~OrderItem~&) string
+        +findOrder(orderId: string) Order*
+        +returnProduct(customerId: string, orderId: string, productId: string, qty: int) bool
+        +getReceipt(customerId: string) Report
+        +countOrders(customerId: string) int
+        +hasReturnableOrders(productId: string) bool
+        +loadOrders() bool
+        +saveOrders() bool
+    }
+
+    class CliApp {
+        -catalog: CatalogManager
+        -compatibility: CompatibilityEngine
+        -orders: OrderPersistence
+        -checkout: CustomerCheckout
+        +run() int
+        -loadData() bool
+        -saveData() bool
+        -mainMenu() void
+        -customerMenu(customerId: string) void
+        -adminMenu() void
+        -handleCompatibility() void
+        -handleDeleteProduct() void
+    }
+
+    User <|-- Admin
+    User <|-- Customer
+    CliApp *-- CatalogManager : catalog
+    CliApp *-- CompatibilityEngine : compatibility
+    CliApp *-- CustomerCheckout : checkout
+    CliApp *-- OrderPersistence : orders
+    CompatibilityEngine *-- CompatibilityRule : rules
+    CompatibilityEngine --> CatalogManager : reads specifications
+    CatalogManager *-- Product : product list
+    CatalogManager ..> Report : creates
+    CustomerCheckout *-- Customer : customer list
+    CustomerCheckout *-- Admin : admin list
+    CustomerCheckout --> CatalogManager : validates and updates stock
+    CustomerCheckout --> OrderPersistence : records orders and receipts
+    CustomerCheckout ..> Report : returns
+    OrderPersistence *-- Order : order list
+    OrderPersistence --> CatalogManager : restores returned stock
+    OrderPersistence ..> Report : creates
+    Order *-- OrderItem : order lines
+    Order --> Customer : placed by
+    OrderItem --> Product : identifies catalog product
+```
+
 ### Directory structure
 
 ```text

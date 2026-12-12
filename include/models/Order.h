@@ -14,9 +14,9 @@ private:
 
 public:
     Order(std::string orderId, std::string customerId);
-    std::string getOrderId();
-    std::string getCustomerId();
-    std::string getStatus();
+    std::string getOrderId() const;
+    std::string getCustomerId() const;
+    std::string getStatus() const;
     bool addItem(const OrderItem& item);
     bool returnItem(std::string productId, int qty);
     double calculateTotal();

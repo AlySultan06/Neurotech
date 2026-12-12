@@ -12,11 +12,11 @@ private:
 
 public:
     Customer(std::string userId, std::string name, std::string username, std::string password);
-    std::string getRole() override;
-    std::vector<std::string> getOrderHistory();
-    void addOrder(const OrderItem& item);
+    std::string getRole() const override;
+    std::vector<std::string> getOrderHistory() const;
+    void addOrder(std::string orderId);
     bool removeOrder(std::string orderId);
-    int getOrderCount();
+    int getOrderCount() const;
 
     Customer* next = nullptr;
    

@@ -12,6 +12,7 @@ private:
     std::string productsFile;
 
 public:
+    CatalogManager();
     std::string addProduct(const Product& details);
     Product* findProduct(std::string id);
     const Product* findProduct(std::string id) const;

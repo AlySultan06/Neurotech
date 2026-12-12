@@ -46,34 +46,33 @@ classDiagram
     direction LR
 
     class User {
-        <<abstract>>
         #userId: string
         #name: string
         #username: string
         #password: string
         +User(userId: string, name: string, username: string, password: string)
-        +getUserId() string
-        +getName() string
-        +getUsername() string
-        +getRole() string
+        +getUserId() string const
+        +getName() string const
+        +getUsername() string const
+        +getRole() string const
         +authenticate(password: string) bool
     }
 
     class Admin {
         +next: Admin* = nullptr
         +Admin(userId: string, name: string, username: string, password: string)
-        +getRole() string
+        +getRole() string const
     }
 
     class Customer {
         -orderIds: vector~string~
         +next: Customer* = nullptr
         +Customer(userId: string, name: string, username: string, password: string)
-        +getRole() string
-        +getOrderHistory() vector~string~
+        +getRole() string const
+        +getOrderHistory() vector~string~ const
         +addOrder(orderId: string) void
         +removeOrder(orderId: string) bool
-        +getOrderCount() int
+        +getOrderCount() int const
     }
 
     class Product {
@@ -85,12 +84,12 @@ classDiagram
         -specs: map~string,string~
         +next: Product* = nullptr
         +Product(productId: string, name: string, category: string, unitPrice: double, stockQuantity: int, specs: map~string,string~)
-        +getProductId() string
-        +getName() string
-        +getCategory() string
-        +getUnitPrice() double
-        +getStockQuantity() int
-        +getSpecifications() map~string,string~
+        +getProductId() string const
+        +getName() string const
+        +getCategory() string const
+        +getUnitPrice() double const
+        +getStockQuantity() int const
+        +getSpecifications() map~string,string~ const
         +setUnitPrice(price: double) void
         +setStockQuantity(quantity: int) void
     }
@@ -102,9 +101,9 @@ classDiagram
         -status: string
         +next: Order* = nullptr
         +Order(orderId: string, customerId: string)
-        +getOrderId() string
-        +getCustomerId() string
-        +getStatus() string
+        +getOrderId() string const
+        +getCustomerId() string const
+        +getStatus() string const
         +addItem(item: const OrderItem&) bool
         +returnItem(productId: string, qty: int) bool
         +calculateTotal() double
@@ -117,12 +116,12 @@ classDiagram
         -quantity: int
         -returnedQuantity: int = 0
         +OrderItem(productId: string, productNameAtPurchase: string, unitPriceAtPurchase: double, quantity: int)
-        +getProductId() string
-        +getProductNameAtPurchase() string
-        +getUnitPriceAtPurchase() double
-        +getQuantity() int
-        +getReturnedQuantity() int
-        +getRemainingQuantity() int
+        +getProductId() string const
+        +getProductNameAtPurchase() string const
+        +getUnitPriceAtPurchase() double const
+        +getQuantity() int const
+        +getReturnedQuantity() int const
+        +getRemainingQuantity() int const
         +calculateSubtotal() double
         +returnQuantity(qty: int) bool
     }
@@ -143,9 +142,10 @@ classDiagram
         -productHead: Product*
         -nextProductId: int
         -productsFile: string
+        +CatalogManager()
         +addProduct(details: const Product&) string
         +findProduct(id: string) Product*
-        +findProduct(id: string) const Product*
+        +findProduct(id: string) const Product* const
         +updateProduct(id: string, details: const Product&) bool
         +deleteProduct(id: string) bool
         +updateStock(id: string, change: int) bool
@@ -160,11 +160,12 @@ classDiagram
         -catalog: const CatalogManager&
         -ruleHead: CompatibilityRule*
         -rulesFile: string
+        +CompatibilityEngine(catalog: CatalogManager&)
         +checkCompatibility(idA: string, idB: string, reason: string&) bool
         +loadRules() bool
         +saveRules() bool
         -findRule(categoryA: string, categoryB: string) const CompatibilityRule*
-        -getSpecValue(product: const Product&, field: string) string
+        -getSpecValue(product: const Product&, field: string) string const
     }
 
     class CustomerCheckout {
@@ -174,12 +175,13 @@ classDiagram
         -catalog: CatalogManager&
         -orders: OrderPersistence&
         -accountsFile: string
+        +CustomerCheckout(catalog: CatalogManager&)
         +registerCustomer(name: string, username: string, password: string) string
         +authenticateCustomer(username: string, password: string) const Customer*
         +authenticateAdmin(username: string, password: string) const Admin*
         +findCustomer(id: string) const Customer*
         +purchaseProduct(customerId: string, productId: string, qty: int) bool
-        +getReceipt(customerId: string) Report
+        +getReceipt(customerId: string) Report const
         +loadAccounts() bool
         +saveAccounts() bool
     }
@@ -189,10 +191,11 @@ classDiagram
         -nextOrderId: int
         -catalog: CatalogManager&
         -ordersFile: string
+        +OrderPersistence(catalog: CatalogManager&)
         +recordOrder(customerId: string, items: const vector~OrderItem~&) string
         +findOrder(orderId: string) Order*
         +returnProduct(customerId: string, orderId: string, productId: string, qty: int) bool
-        +getReceipt(customerId: string) Report
+        +getReceipt(customerId: string) Report const
         +countOrders(customerId: string) int
         +hasReturnableOrders(productId: string) bool
         +loadOrders() bool
@@ -204,6 +207,7 @@ classDiagram
         -compatibility: CompatibilityEngine
         -orders: OrderPersistence
         -checkout: CustomerCheckout
+        +CliApp()
         +run() int
         -loadData() bool
         -saveData() bool
@@ -220,21 +224,21 @@ classDiagram
     CliApp *-- CompatibilityEngine : compatibility
     CliApp *-- CustomerCheckout : checkout
     CliApp *-- OrderPersistence : orders
-    CompatibilityEngine *-- CompatibilityRule : rules
-    CompatibilityEngine --> CatalogManager : reads specifications
-    CatalogManager *-- Product : product list
+    CompatibilityEngine --> CatalogManager : catalog
+    CompatibilityEngine --> CompatibilityRule : ruleHead
+    CompatibilityEngine ..> Product : reads specifications
+    CatalogManager --> Product : productHead
     CatalogManager ..> Report : creates
-    CustomerCheckout *-- Customer : customer list
-    CustomerCheckout *-- Admin : admin list
-    CustomerCheckout --> CatalogManager : validates and updates stock
-    CustomerCheckout --> OrderPersistence : records orders and receipts
+    CustomerCheckout --> Customer : customerHead
+    CustomerCheckout --> Admin : adminHead
+    CustomerCheckout --> CatalogManager : catalog
+    CustomerCheckout --> OrderPersistence : orders
     CustomerCheckout ..> Report : returns
-    OrderPersistence *-- Order : order list
-    OrderPersistence --> CatalogManager : restores returned stock
+    OrderPersistence --> Order : orderHead
+    OrderPersistence --> CatalogManager : catalog
+    OrderPersistence ..> OrderItem : records items
     OrderPersistence ..> Report : creates
     Order *-- OrderItem : order lines
-    Order --> Customer : placed by
-    OrderItem --> Product : identifies catalog product
 ```
 
 ### Directory structure

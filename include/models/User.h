@@ -12,9 +12,9 @@ protected:
 public:
     User(std::string userId, std::string name, std::string username, std::string password);
 
-    std::string getUserId();
-    std::string getName();
-    std::string getUsername();
-    virtual std::string getRole();
+    std::string getUserId() const;
+    std::string getName() const;
+    std::string getUsername() const;
+    virtual std::string getRole() const;
     bool authenticate(std::string password);
 };

@@ -7,7 +7,8 @@
 
 #include <string>
 
-class CliApp {
+class CliApp
+{
 private:
     CatalogManager catalog;
     CompatibilityEngine compatibility;
@@ -15,6 +16,7 @@ private:
     CustomerCheckout checkout;
 
 public:
+    CliApp();
     int run();
 
 private:

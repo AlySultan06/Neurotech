@@ -17,10 +17,11 @@ private:
     std::string ordersFile;
 
 public:
+    OrderPersistence(CatalogManager& catalog);
     std::string recordOrder(std::string customerId, const std::vector<OrderItem>& items);
     Order* findOrder(std::string orderId);
     bool returnProduct(std::string customerId, std::string orderId, std::string productId, int qty);
-    Report getReceipt(std::string customerId);
+    Report getReceipt(std::string customerId) const;
     int countOrders(std::string customerId);
     bool hasReturnableOrders(std::string productId);
     bool loadOrders();

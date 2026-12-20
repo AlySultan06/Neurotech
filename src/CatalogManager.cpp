@@ -1,0 +1,202 @@
+#include "CatalogManager.h"
+#include "models/Product.h"
+#include "Report.h"
+#include <fstream>
+#include <iostream>
+
+CatalogManager::CatalogManager()
+{
+    productHead = NULL;
+    nextProductId = 0;
+    productsFile = "data/products.dat";
+}
+
+string CatalogManager::addProduct(const Product &details)
+{
+    if (!validateProduct(details))
+    {
+        return "Product not validated";
+    }
+
+    Product *newProduct = new Product(to_string(++nextProductId), details.getName(), details.getCategory(), details.getUnitPrice(), details.getStockQuantity(), details.getSpecifications());
+    if (productHead == nullptr)
+    {
+        productHead = newProduct;
+    }
+    else
+    {
+        newProduct->next = productHead;
+        productHead = newProduct;
+    }
+
+    return to_string(nextProductId);
+}
+
+Product *CatalogManager::findProduct(std::string id)
+{
+    if (productHead == nullptr)
+    {
+        return nullptr;
+    }
+    Product *curr = productHead;
+    while (curr != nullptr)
+    {
+        if (curr->getProductId() == id)
+        {
+            return curr;
+        }
+        else
+        {
+            curr = curr->next;
+        }
+    }
+    return nullptr;
+}
+
+const Product *CatalogManager::findProduct(std::string id) const
+{
+    Product *curr = productHead;
+    while (curr != nullptr)
+    {
+        if (curr->getProductId() == id)
+        {
+            return curr;
+        }
+        else
+        {
+            curr = curr->next;
+        }
+    }
+    return nullptr;
+}
+
+bool CatalogManager::updateProduct(std::string id, const Product &details)
+{
+    Product *curr = productHead;
+    while (curr != nullptr)
+    {
+        if (curr->getProductId() == id)
+        {
+            curr->setName(details.getName());
+            curr->setCategory(details.getCategory());
+            curr->setUnitPrice(details.getUnitPrice());
+            curr->setStockQuantity(details.getStockQuantity());
+            curr->setSpecifications(details.getSpecifications());
+            return true;
+        }
+    }
+    return false;
+}
+
+bool CatalogManager::deleteProduct(std::string id)
+{
+    Product *curr = productHead;
+    Product *prev = productHead;
+    if (productHead == nullptr)
+    {
+        return false;
+    }
+    while (curr != nullptr)
+    {
+        if (curr->getProductId() == id)
+        {
+            if (curr->next == nullptr)
+            {
+                prev->next = nullptr;
+                delete curr;
+                return true;
+            }
+            else if (productHead == curr)
+            {
+                productHead = productHead->next;
+                delete curr;
+                return true;
+            }
+            else
+            {
+                prev->next = curr->next;
+                delete curr;
+                return true;
+            }
+        }
+        prev = curr;
+        curr = curr->next;
+    }
+    return false;
+}
+
+bool CatalogManager::updateStock(std::string id, int change)
+{
+
+    Product *p = findProduct(id);
+    if(p != nullptr){
+    p->setStockQuantity(change);
+        return true;
+}
+return false;
+}
+
+Report CatalogManager::lowStockReport()
+{
+    Report report;
+    report.title = "Product Stock Report";
+    report.body = "";
+
+    for (Product *curr = productHead; curr != nullptr; curr = curr->next)
+    {
+        report.body += "Product ID: " + curr->getProductId() + " | Name: " + curr->getName() + " | Category: " + curr->getCategory() + " | Stock: " + to_string(curr->getStockQuantity()) + "\n";
+    }
+
+    if (report.body.empty())
+    {
+        report.body = "No products found.\n";
+    }
+
+    return report;
+}
+
+bool CatalogManager::saveProducts()
+{
+    ofstream outFile(productsFile);
+    if (!outFile)
+    {
+        cerr << "ERROR OPENING FILE: " << productsFile << '\n';
+        return false;
+    }
+
+    for (Product *curr = productHead; curr != nullptr; curr = curr->next)
+    {
+        outFile << curr->getProductId() << '|'
+                << curr->getName() << '|'
+                << curr->getUnitPrice() << '|'
+                << curr->getStockQuantity() << '\n';
+    }
+
+    cout << "PRODUCTS SAVED SUCCESSFULLY" << endl;
+    return true;
+}
+
+bool CatalogManager::loadProducts()
+{
+    ifstream inFile(productsFile);
+    if (!inFile)
+    {
+        cerr << "ERROR OPENING FILE: " << productsFile << '\n';
+        return false;
+    }
+    string line;
+    while (getline(inFile, line))
+    {
+        cout << line;
+    }
+    return true;
+}
+
+bool CatalogManager::validateProduct(const Product &details)
+{
+    return !details.getName().empty()
+    && !details.getCategory().empty()
+    && !details.getProductId().empty()
+    && details.getStockQuantity() >=0
+    && details.getUnitPrice() >=0;
+};

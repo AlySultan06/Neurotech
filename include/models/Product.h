@@ -20,8 +20,12 @@ public:
     double getUnitPrice() const;
     int getStockQuantity() const;
     std::map<std::string, std::string> getSpecifications() const;
-    void setUnitPrice(double price);
-    void setStockQuantity(int quantity);
+    void setName(std::string name);
+    void setCategory(std::string category);
+    void setUnitPrice(double unitPrice);
+    void setStockQuantity(int stockQuantity);
+    void setSpecifications(std::map<std::string, std::string> specs);
+
 
     Product* next = nullptr;
    

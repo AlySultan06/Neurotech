@@ -90,8 +90,11 @@ classDiagram
         +getUnitPrice() double const
         +getStockQuantity() int const
         +getSpecifications() map~string,string~ const
-        +setUnitPrice(price: double) void
-        +setStockQuantity(quantity: int) void
+        +setName(name: string) void
+        +setCategory(category: string) void
+        +setUnitPrice(unitPrice: double) void
+        +setStockQuantity(stockQuantity: int) void
+        +setSpecifications(specs: map~string,string~) void
     }
 
     class Order {
@@ -149,8 +152,7 @@ classDiagram
         +updateProduct(id: string, details: const Product&) bool
         +deleteProduct(id: string) bool
         +updateStock(id: string, change: int) bool
-        +displayProducts(availableOnly: bool) void
-        +lowStockReport(threshold: int) Report
+        +lowStockReport() Report
         +loadProducts() bool
         +saveProducts() bool
         -validateProduct(details: const Product&) bool

@@ -1,0 +1,53 @@
+{
+    "tasks": [
+        {
+            "type": "cppbuild",
+            "label": "Build Neurotech",
+            "command": "C:\\msys64\\ucrt64\\bin\\g++.exe",
+            "args": [
+                "-fdiagnostics-color=always",
+                "-g",
+                "-std=c++17",
+                "-I${workspaceFolder}\\include",
+                "${workspaceFolder}\\src\\CatalogManager.cpp",
+                "${workspaceFolder}\\src\\CliApp.cpp",
+                "${workspaceFolder}\\src\\CompatibilityRule.cpp",
+                "${workspaceFolder}\\src\\main.cpp",
+                "${workspaceFolder}\\src\\OrderPersistence.cpp",
+                "${workspaceFolder}\\src\\CompatibilityEngine.cpp",
+                "${workspaceFolder}\\src\\CustomerCheckout.cpp",
+                "${workspaceFolder}\\src\\models\\User.cpp",
+                "${workspaceFolder}\\src\\models\\Product.cpp",
+                "${workspaceFolder}\\src\\models\\OrderItem.cpp",
+                "${workspaceFolder}\\src\\models\\Order.cpp",
+                "${workspaceFolder}\\src\\models\\Customer.cpp",
+                "${workspaceFolder}\\src\\models\\Admin.cpp",
+                "-o",
+                "${workspaceFolder}\\neurotech.exe"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "detail": "Build the complete Neurotech application."
+        },
+        {
+            "type": "process",
+            "label": "Run Neurotech",
+            "command": "${workspaceFolder}\\neurotech.exe",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "dependsOn": "Build Neurotech",
+            "dependsOrder": "sequence",
+            "problemMatcher": []
+        }
+    ],
+    "version": "2.0.0"
+}

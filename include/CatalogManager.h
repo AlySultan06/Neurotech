@@ -1,9 +1,9 @@
 #pragma once
-
+using namespace std;
 #include <string>
-
-class Product;
-class Report;
+#include <iostream>
+#include "models/Product.h"
+#include "Report.h"
 
 class CatalogManager {
 private:
@@ -19,11 +19,11 @@ public:
     bool updateProduct(std::string id, const Product& details);
     bool deleteProduct(std::string id);
     bool updateStock(std::string id, int change);
-    void displayProducts(bool availableOnly);
-    Report lowStockReport(int threshold);
+    Report lowStockReport();
     bool loadProducts();
     bool saveProducts();
 
 private:
     bool validateProduct(const Product& details);
+
 };

@@ -2,6 +2,49 @@
 A computer components store management system made for the data structures group project
 A C++ console application for managing a computer components store. This Group 12 university project is centered on recording component specifications and checking whether selected components are compatible. The design also covers product and stock management, customer checkout, order history, returns, and persistence between runs.
 
+## Build and run (Windows / PowerShell)
+
+Run these steps in PowerShell. Before configuring, make sure the current directory is the project root, where `CMakeLists.txt` is located.
+
+1. Check whether CMake is available:
+
+   ```powershell
+   cmake --version
+   ```
+
+   If CMake is not installed, install it with:
+
+   ```powershell
+   winget install --id Kitware.CMake -e
+   ```
+
+   If `cmake` is not recognized but `C:\Program Files\CMake\bin\cmake.exe` exists, CMake is installed but its directory is not on `PATH`; continue to step 2.
+
+2. Add CMake to your user `PATH` (run once):
+
+   ```powershell
+   $cmakeBin = 'C:\Program Files\CMake\bin'
+   $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+   $entries = @($userPath -split ';' | Where-Object { $_ })
+
+   if ($entries -notcontains $cmakeBin) {
+       [Environment]::SetEnvironmentVariable('Path', (@($entries) + $cmakeBin) -join ';', 'User')
+   }
+   ```
+
+   Close and reopen PowerShell (and VS Code, if applicable), then verify with `cmake --version`.
+
+3. Configure, build, and run the program:
+
+   ```powershell
+   cmake -S . -B build -G 'MinGW Makefiles' -DCMAKE_CXX_COMPILER='C:\msys64\ucrt64\bin\g++.exe'
+   cmake --build build
+   .\build\neurotech.exe
+   ```
+
+   The configure command creates the `build` directory. You can usually skip it for later code changes unless `CMakeLists.txt` changes.
+
+   **Warning:** The current program calls `saveProducts()`, which overwrites `data\products.dat` when run. Back up that file first if you need to preserve its contents.
 
 ## Features
 

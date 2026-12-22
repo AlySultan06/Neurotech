@@ -1,6 +1,6 @@
 #include "models/Product.h"
 
-Product::Product(std::string productId, std::string name, std::string category, double unitPrice, int stockQuantity, std::map<std::string, std::string> specs)
+Product::Product(std::string productId, std::string name, std::string category, double unitPrice, int stockQuantity, std::map<std::string, std::string> specs, std::vector<std::string> imgsPaths)
 {
     this->productId = productId;
     this->name = name;
@@ -8,6 +8,7 @@ Product::Product(std::string productId, std::string name, std::string category, 
     this->unitPrice = unitPrice;
     this->stockQuantity = stockQuantity;
     this->specs = specs;
+    this->imgsPaths = imgsPaths;
 }
 
 std::string Product::getProductId() const
@@ -63,4 +64,14 @@ void Product::setStockQuantity(int stockQuantity)
 void Product::setSpecifications(std::map<std::string, std::string> specs)
 {
     this->specs = specs;
+}
+
+std::vector<std::string> Product::getImgsPaths() const
+{
+    return imgsPaths;
+}
+
+void Product::setImgsPaths(std::vector<std::string> imgsPaths)
+{
+    this->imgsPaths = imgsPaths;
 }

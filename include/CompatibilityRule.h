@@ -10,6 +10,9 @@ public:
     string fieldA;
     string operation;
     string fieldB;
+    string conditionSide;
+    string conditionField;
+    string conditionValue;
     CompatibilityRule* next;
 
     CompatibilityRule(const string& categoryA,
@@ -22,4 +25,5 @@ public:
                  string& reason) const;
 
     static string trim(const string& text);
+    static string toUpper(const string& text);
 };

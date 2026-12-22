@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <vector>
 
 class Admin;
 class CatalogManager;
@@ -20,21 +21,17 @@ private:
 public:
     CustomerCheckout(CatalogManager& catalog, OrderPersistence& orders);
     ~CustomerCheckout();
-    CustomerCheckout(const CustomerCheckout&) = delete;
-    CustomerCheckout& operator=(const CustomerCheckout&) = delete;
     std::string registerCustomer(std::string name, std::string username, std::string password);
     const Customer* authenticateCustomer(std::string username, std::string password);
     const Admin* authenticateAdmin(std::string username, std::string password);
     const Customer* findCustomer(std::string id);
-    bool purchaseProduct(std::string customerId, std::string productId, int qty);
-    bool returnProduct(std::string customerId, std::string orderId, std::string productId, int qty);
+    std::vector<const Customer*> getAllCustomers() const;
+    struct CartItem {
+        std::string productId;
+        int quantity;
+    };
+    bool purchaseProduct(std::string customerId, const std::vector<CartItem>& cart);
     Report getReceipt(std::string customerId);
-    // Load orders (OrderPersistence::loadOrders) before accounts so order lists can be rebuilt.
     bool loadAccounts();
     bool saveAccounts();
-
-private:
-    Customer* findCustomerNode(const std::string& id);
-    void clearAccounts();
-    void addDefaultAdmin();
 };

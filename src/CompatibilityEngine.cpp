@@ -28,7 +28,9 @@ CompatibilityEngine::~CompatibilityEngine() {
 }
 
 // Sort the two category names so reversing the products uses the same bucket.
-int CompatibilityEngine::hashPair(const string& a, const string& b) const {
+int CompatibilityEngine::hashPair(const string& categoryA, const string& categoryB) const {
+    string a = CompatibilityRule::toUpper(categoryA);
+    string b = CompatibilityRule::toUpper(categoryB);
     string key;
     if (a < b) key = a + "|" + b;
     else key = b + "|" + a;
@@ -71,22 +73,42 @@ bool CompatibilityEngine::readRule(const string& line, CompatibilityRule*& rule)
             return false;
         }
     }
+    string condition;
+    string conditionValue;
+    bool hasCondition = false;
+    if (getline(input, condition, '|')) {
+        if (!getline(input, conditionValue, '|')) {
+            return false;
+        }
+        condition = CompatibilityRule::trim(condition);
+        conditionValue = CompatibilityRule::trim(conditionValue);
+        if (condition.length() < 3 || conditionValue.empty() ||
+            (condition[0] != 'A' && condition[0] != 'B') || condition[1] != ':') {
+            return false;
+        }
+        hasCondition = true;
+    }
     string extra;
     if (getline(input, extra, '|') || line[line.length() - 1] == '|') {
         //momken error message hena = "A rule has extra fields.";
         return false;
     }
-    if (fields[0] == fields[1]) {
+    if (CompatibilityRule::toUpper(fields[0]) == CompatibilityRule::toUpper(fields[1])) {
         //momken error message hena = "A rule must compare two different categories.";
         return false;
     }
-    string op = fields[3];
+    string op = CompatibilityRule::toUpper(fields[3]);
     if (op != "EQ" && op != "GTE" && op != "CONTAINS" &&
-        op != "CONTAINS_ALL" && op != "INTERSECTS") {
+        op != "CONTAINS_ALL" && op != "INTERSECTS" && op != "COUNTS_GTE") {
         //momken error message hena = "Unknown comparison: " + op;
         return false;
     }
     rule = new CompatibilityRule(fields[0], fields[1], fields[2], op, fields[4]);
+    if (hasCondition) {
+        rule->conditionSide = condition.substr(0, 1);
+        rule->conditionField = condition.substr(2);
+        rule->conditionValue = conditionValue;
+    }
     return true;
 }
 
@@ -120,9 +142,13 @@ bool CompatibilityEngine::loadRules() {
         int index = hashPair(rule->categoryA, rule->categoryB);
         CompatibilityRule* current = newTable[index];
         while (current != nullptr) {
-            if (current->categoryA == rule->categoryA && current->categoryB == rule->categoryB &&
+            if (CompatibilityRule::toUpper(current->categoryA) == CompatibilityRule::toUpper(rule->categoryA) &&
+                CompatibilityRule::toUpper(current->categoryB) == CompatibilityRule::toUpper(rule->categoryB) &&
                 current->fieldA == rule->fieldA && current->fieldB == rule->fieldB &&
-                current->operation == rule->operation) {
+                current->operation == rule->operation &&
+                current->conditionSide == rule->conditionSide &&
+                current->conditionField == rule->conditionField &&
+                CompatibilityRule::toUpper(current->conditionValue) == CompatibilityRule::toUpper(rule->conditionValue)) {
                 //momken error message] hena = "Duplicate rule at line " + to_string(lineNumber);
                 delete rule;
                 clearTable(newTable);
@@ -162,7 +188,12 @@ bool CompatibilityEngine::saveRules() {
         while (current != nullptr) {
             output << current->categoryA << '|' << current->categoryB << '|'
                    << current->fieldA << '|' << current->operation << '|'
-                   << current->fieldB << '\n';
+                   << current->fieldB;
+            if (current->conditionSide != "") {
+                output << '|' << current->conditionSide << ':' << current->conditionField
+                       << '|' << current->conditionValue;
+            }
+            output << '\n';
             current = current->next;
         }
     }
@@ -196,21 +227,33 @@ bool CompatibilityEngine::checkCompatibility(string idA, string idB,
         return false;
     }
 
-    string categoryA = productA->getCategory();
-    string categoryB = productB->getCategory();
+    string categoryA = CompatibilityRule::toUpper(productA->getCategory());
+    string categoryB = CompatibilityRule::toUpper(productB->getCategory());
     int index = hashPair(categoryA, categoryB);
     CompatibilityRule* current = table[index];
     bool found = false;
     int checked = 0;
 
     while (current != nullptr) {
-        bool direct = current->categoryA == categoryA && current->categoryB == categoryB;
-        bool reverse = current->categoryA == categoryB && current->categoryB == categoryA;
+        string ruleA = CompatibilityRule::toUpper(current->categoryA);
+        string ruleB = CompatibilityRule::toUpper(current->categoryB);
+        bool direct = ruleA == categoryA && ruleB == categoryB;
+        bool reverse = ruleA == categoryB && ruleB == categoryA;
         if (direct || reverse) {
             found = true;
             // Keep rule operands in their declared order, even for reversed IDs.
             const Product* left = direct ? productA : productB;
             const Product* right = direct ? productB : productA;
+
+            if (current->conditionSide != "") {
+                const Product* conditionProduct = right;
+                if (current->conditionSide == "A") conditionProduct = left;
+                string actual = getSpecValue(*conditionProduct, current->conditionField);
+                if (CompatibilityRule::toUpper(actual) != CompatibilityRule::toUpper(current->conditionValue)) {
+                    current = current->next;
+                    continue;
+                }
+            }
             string valueA = getSpecValue(*left, current->fieldA);
             string valueB = getSpecValue(*right, current->fieldB);
             if ((current->fieldA == "memorySlots" && !positiveWholeNumber(valueA)) ||
@@ -234,6 +277,10 @@ bool CompatibilityEngine::checkCompatibility(string idA, string idB,
         reason = "Cannot check: no rule exists for these two categories.";
         return false;
     }
+    if (checked == 0) {
+        reason = "Compatible: none of the rules for these two categories apply to these products.";
+        return true;
+    }
     reason = "Compatible for the " + to_string(checked) +
              " basic checks in the rules file.";
     return true;
@@ -253,7 +300,12 @@ void CompatibilityEngine::printTable() const {
         while (current != nullptr) {
             cout << "  " << current->categoryA << " / " << current->categoryB
                       << ": " << current->fieldA << ' ' << current->operation
-                      << ' ' << current->fieldB << '\n';
+                      << ' ' << current->fieldB;
+            if (current->conditionSide != "") {
+                cout << " (only when " << current->conditionSide << "." << current->conditionField
+                     << " = " << current->conditionValue << ")";
+            }
+            cout << '\n';
             current = current->next;
         }
     }

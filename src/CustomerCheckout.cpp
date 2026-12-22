@@ -19,14 +19,10 @@ CustomerCheckout::CustomerCheckout(CatalogManager& catalog, OrderPersistence& or
     this->customerHead = nullptr;
     this->adminHead = nullptr;
     this->nextCustomerId = 1501;
-    this->accountsFile = "data/customers.dat";
+    this->accountsFile = "data/users.dat";
 }
 
 CustomerCheckout::~CustomerCheckout() {
-    clearAccounts();
-}
-
-void CustomerCheckout::clearAccounts() {
     while (customerHead != nullptr) {
         Customer* next = customerHead->next;
         delete customerHead;
@@ -39,14 +35,14 @@ void CustomerCheckout::clearAccounts() {
     }
 }
 
-Customer* CustomerCheckout::findCustomerNode(const string& id) {
+vector<const Customer*> CustomerCheckout::getAllCustomers() const {
+    vector<const Customer*> customers;
     for (Customer* current = customerHead; current != nullptr; current = current->next) {
-        if (current->getUserId() == id) {
-            return current;
-        }
+        customers.push_back(current);
     }
-    return nullptr;
+    return customers;
 }
+
 
 const Admin* CustomerCheckout::authenticateAdmin( string username,  string password)  {
     Admin* current = adminHead;
@@ -71,7 +67,14 @@ const Customer* CustomerCheckout::authenticateCustomer( string username,  string
 }
 
 const Customer* CustomerCheckout::findCustomer( string id)  {
-    return findCustomerNode(id);
+    Customer* current = customerHead;
+    while (current != nullptr) {
+        if (id == current->getUserId()) {
+            return current;
+        }
+        current = current->next;
+    }
+    return nullptr;
 }
 
 string CustomerCheckout::registerCustomer(string name, string username, string password) {
@@ -82,9 +85,6 @@ string CustomerCheckout::registerCustomer(string name, string username, string p
         }
         current = current->next;
     }
-    if (name.empty() || username.empty() || password.empty()) {
-        return "Registration failed: Name, username and password are required.";
-    }
     string newId ="C" + to_string(nextCustomerId++);
     Customer* newCustomer = new Customer(newId, name, username, password);
     newCustomer->next = customerHead;
@@ -93,35 +93,51 @@ string CustomerCheckout::registerCustomer(string name, string username, string p
     return "Registration successful. Your customer ID is: " + newCustomer->getUserId();
 }
 
-bool CustomerCheckout::purchaseProduct(string customerId, string productId, int qty) {
-    Customer* customer = findCustomerNode(customerId);
-    if (customer == nullptr) {
-        return false;
-    }
-    Product* current = catalog.findProduct(productId);
-    if (current == nullptr) {
-        return false;
-    }
-    if (qty <= 0 || qty > current->getStockQuantity()) {
-        return false;
-    }
-    // Record the order first so stock is never removed for an order that failed.
-    string orderId = orders.recordOrder(customerId, {OrderItem(productId, current->getName(), current->getUnitPrice(), qty)});
-    if (orderId.empty()) {
-        return false;
-    }
-    catalog.updateStock(productId, -qty);
-    customer->addOrder(orderId);
-    return true;
-}
+bool CustomerCheckout::purchaseProduct(string customerId, const vector<CartItem>& cart) {
 
-bool CustomerCheckout::returnProduct(string customerId, string orderId, string productId, int qty) {
     if (findCustomer(customerId) == nullptr) {
         return false;
     }
-    return orders.returnProduct(customerId, orderId, productId, qty);
-}
+    if (cart.empty()) {
+        return false;
+    }
 
+    vector<CartItem> merged;
+    for (size_t i = 0; i < cart.size(); i++) {
+        if (cart[i].quantity <= 0) {
+            return false;
+        }
+        bool found = false;
+        for (size_t j = 0; j < merged.size(); j++) {
+            if (merged[j].productId == cart[i].productId) {
+                merged[j].quantity += cart[i].quantity;
+                found = true;
+            }
+        }
+        if (!found) {
+            merged.push_back(cart[i]);
+        }
+    }
+
+    vector<OrderItem> items;
+    for (size_t i = 0; i < merged.size(); i++) {
+        Product* current = catalog.findProduct(merged[i].productId);
+        if (current == nullptr) {
+            return false;
+        }
+        if (merged[i].quantity > current->getStockQuantity()) {
+            return false;
+        }
+        items.push_back(OrderItem(merged[i].productId, current->getName(), current->getUnitPrice(), merged[i].quantity));
+    }
+
+    for (size_t i = 0; i < merged.size(); i++) {
+        Product* current = catalog.findProduct(merged[i].productId);
+        catalog.updateStock(merged[i].productId, current->getStockQuantity() - merged[i].quantity);
+    }
+    orders.recordOrder(customerId, items);
+    return true;
+}
 Report CustomerCheckout::getReceipt(string customerId)  {
     if (findCustomer(customerId) == nullptr) {
         return Report(); 
@@ -129,16 +145,6 @@ Report CustomerCheckout::getReceipt(string customerId)  {
     return orders.getReceipt(customerId);
 }
 
-
-// Commas and line breaks would corrupt the comma-separated file.
-static string cleanField(string text) {
-    for (size_t i = 0; i < text.size(); i++) {
-        if (text[i] == ',' || text[i] == '\r' || text[i] == '\n') {
-            text[i] = ' ';
-        }
-    }
-    return text;
-}
 
 bool CustomerCheckout::saveAccounts() {
     std::ofstream file(accountsFile);
@@ -150,10 +156,10 @@ bool CustomerCheckout::saveAccounts() {
     Customer* currCust = customerHead;
     while (currCust != nullptr) {
         file << "CUSTOMER,"
-             << cleanField(currCust->getUserId()) << ","
-             << cleanField(currCust->getName()) << ","
-             << cleanField(currCust->getUsername()) << ","
-             << cleanField(currCust->getPassword()) << "\n";
+             << currCust->getUserId() << ","
+             << currCust->getName() << ","
+             << currCust->getUsername() << ","
+             << currCust->getPassword() << "\n";
         currCust = currCust->next;
     }
 
@@ -161,38 +167,26 @@ bool CustomerCheckout::saveAccounts() {
     Admin* currAdmin = adminHead;
     while (currAdmin != nullptr) {
         file << "ADMIN,"
-             << cleanField(currAdmin->getUserId()) << ","
-             << cleanField(currAdmin->getName()) << ","
-             << cleanField(currAdmin->getUsername()) << ","
-             << cleanField(currAdmin->getPassword()) << "\n";
+             << currAdmin->getUserId() << ","
+             << currAdmin->getName() << ","
+             << currAdmin->getUsername() << ","
+             << currAdmin->getPassword() << "\n";
         currAdmin = currAdmin->next;
     }
 
     file.close();
     return true;
 }
-// The system needs at least one admin to be usable (demo credentials).
-void CustomerCheckout::addDefaultAdmin() {
-    if (adminHead == nullptr) {
-        adminHead = new Admin("A1001", "Store Admin", "admin", "admin123");
-    }
-}
-
 bool CustomerCheckout::loadAccounts() {
-    clearAccounts();
-    nextCustomerId = 1501;
-
     std::ifstream file(accountsFile);
     if (!file.is_open()) {
-        addDefaultAdmin();
-        return false;
+        return false; 
     }
 
     std::string line;
     int maxId = 1500; 
 
     while (std::getline(file, line)) {
-        if (!line.empty() && line.back() == '\r') line.pop_back();
         if (line.empty()) continue;
 
         std::stringstream ss(line);
@@ -226,14 +220,5 @@ bool CustomerCheckout::loadAccounts() {
 
     nextCustomerId = maxId + 1;
     file.close();
-
-    // Rebuild each customer's order list from the loaded orders.
-    for (Customer* c = customerHead; c != nullptr; c = c->next) {
-        vector<string> ids = orders.getOrderIds(c->getUserId());
-        for (size_t i = 0; i < ids.size(); i++) {
-            c->addOrder(ids[i]);
-        }
-    }
-    addDefaultAdmin();
     return true;
 }

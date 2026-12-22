@@ -1,8 +1,61 @@
-# categoryA|categoryB|fieldA|operation|fieldB
-Processor|Motherboard|socket|EQ|socket
+
+
+# Neurotech compatibility rules, version 1
+# categoryA|categoryB|fieldA|operator|fieldB
+# Optional final columns: A:conditionField or B:conditionField|exactValue
+# Categories/values ignore ASCII case; specification field names are exact.
+# Lists use commas. Counts use TOKEN:integer. NONE means a known empty set.
+# Missing information is unknown. Support lists must describe the verified,
+# current configuration; do not paste a partial support/QVL list as exhaustive.
+
+# Processor: physical socket and support by the motherboard's installed BIOS.
+Motherboard|Processor|socket|EQ|socket
+Motherboard|Processor|biosSupportedCpuModels|CONTAINS|cpuModel
+
+# Memory: motherboard and processor limits. Advertised speed is not equality.
 Motherboard|RAM|memoryType|EQ|memoryType
-Case|Motherboard|supportedFormFactors|CONTAINS|formFactor
+Motherboard|RAM|memoryFormFactors|CONTAINS|formFactor
+Motherboard|RAM|maxMemoryGb|GTE|capacityGb
+Motherboard|RAM|memorySlots|GTE|moduleCount
+Processor|RAM|memoryTypes|CONTAINS|memoryType
+Processor|RAM|maxMemoryGb|GTE|capacityGb
+
+# Storage profiles combine the connection/protocol and relevant form factor.
+Motherboard|Storage|storageProfiles|CONTAINS|storageProfile
+Case|Storage|driveBays|COUNTS_GTE|requiredDriveBays|B:connectionType|SATA
+Power|Storage|powerConnectors|COUNTS_GTE|requiredPowerConnectors
+
+# Expansion cards: profiles describe a verified usable connection, not speed.
+Motherboard|Graphics|expansionProfiles|CONTAINS|expansionProfile
+Motherboard|Networking|expansionProfiles|CONTAINS|expansionProfile|B:connectionType|PCIE
+Motherboard|Networking|peripheralInterfaces|CONTAINS|connectionInterface|B:connectionType|USB
+
+# Power connectors and the graphics manufacturer's declared system PSU minimum.
+Power|Motherboard|powerConnectors|COUNTS_GTE|requiredPowerConnectors
+Power|Graphics|powerConnectors|COUNTS_GTE|requiredPowerConnectors
+Power|Graphics|wattageW|GTE|minSystemPsuW
+Power|Cooling|powerConnectors|COUNTS_GTE|requiredPowerConnectors
+
+# Case: motherboard/PSU fit, graphics clearance, and expansion-card bracket fit.
+Case|Motherboard|supportedMotherboardForms|CONTAINS|formFactor
 Case|Power|supportedPsuForms|CONTAINS|formFactor
+Case|Power|maxPsuLengthMm|GTE|lengthMm
 Case|Graphics|maxGpuLengthMm|GTE|lengthMm
-Power|Graphics|wattageW|GTE|minPsuW
+Case|Graphics|maxGpuSlots|GTE|slotWidth
+Case|Graphics|supportedExpansionBrackets|CONTAINS|bracketType
+Case|Networking|supportedExpansionBrackets|CONTAINS|bracketType|B:connectionType|PCIE
+Case|Networking|maxExpansionCardLengthMm|GTE|lengthMm|B:connectionType|PCIE
+
+# Cooling: verify the mounting hardware and supported CPU model independently.
 Cooling|Processor|supportedSockets|CONTAINS|socket
+Cooling|Processor|supportedCpuModels|CONTAINS|cpuModel
+Case|Cooling|maxCoolerHeightMm|GTE|heightMm|B:coolingType|AIR
+Case|Cooling|radiatorProfiles|CONTAINS|radiatorProfile|B:coolingType|LIQUID
+
+# Display: the build checker also selects the actual GPU/iGPU output path.
+Graphics|Display|displayOutputs|INTERSECTS|displayInputs
+Motherboard|Display|displayOutputs|INTERSECTS|displayInputs
+
+# Peripherals can connect directly, or use a selected networking adapter.
+Motherboard|Peripherals|peripheralInterfaces|CONTAINS|connectionInterface
+Networking|Peripherals|providedInterfaces|CONTAINS|connectionInterface

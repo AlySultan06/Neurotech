@@ -2,6 +2,7 @@
 #include "CatalogManager.h"
 #include "Report.h"
 #include "models/Order.h"
+#include "models/Product.h"
 
 #include <cctype>
 #include <fstream>
@@ -156,7 +157,8 @@ bool OrderPersistence::returnProduct(std::string customerId, std::string orderId
         return false;
     }
 
-    if (!catalog.updateStock(productId, qty)) {
+    Product* product = catalog.findProduct(productId);
+    if (product == nullptr || !catalog.updateStock(productId, product->getStockQuantity() + qty)) {
         return false;
     }
 

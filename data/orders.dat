@@ -1,4 +1,4 @@
-NEXT_ID|10
+NEXT_ID|11
 ORDER|O1|C1501|Completed
 ITEM|1|Processor|13.00|1|0
 ITEM|2|Motherboard|16.00|1|0
@@ -19,3 +19,13 @@ ORDER|O8|C1505|Completed
 ITEM|7|Power supply|31.00|1|0
 ORDER|O9|C1501|Returned
 ITEM|3|RAM module|19.00|3|3
+ORDER|O10|C1501|Completed
+ITEM|47|MSI GeForce RTX 4060 Ventus 2X|299.00|1|0
+ITEM|55|Lian Li O11 Dynamic EVO|159.99|1|0
+ITEM|63|Noctua NH-L9a-AM5 (low profile)|49.95|1|0
+ITEM|74|LG 27GP850-B 27in 1440p 180Hz|349.99|1|0
+ITEM|24|ASRock B650M Pro RS (launch BIOS)|149.99|1|0
+ITEM|70|TP-Link Archer TX20U USB Wi-Fi adapter|34.99|1|0
+ITEM|81|Razer BlackWidow V4 keyboard|169.99|1|0
+ITEM|52|EVGA 500 W1 500W|44.99|1|0
+ITEM|15|AMD Ryzen 9 9950X|649.99|1|0

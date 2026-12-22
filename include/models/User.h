@@ -17,4 +17,5 @@ public:
     std::string getUsername() const;
     virtual std::string getRole() const;
     bool authenticate(std::string password);
+    std::string getPassword() const;
 };

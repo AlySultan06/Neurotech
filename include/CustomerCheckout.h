@@ -18,13 +18,13 @@ private:
     std::string accountsFile;
 
 public:
-    CustomerCheckout(CatalogManager& catalog);
+    CustomerCheckout(CatalogManager& catalog, OrderPersistence& orders);
     std::string registerCustomer(std::string name, std::string username, std::string password);
     const Customer* authenticateCustomer(std::string username, std::string password);
     const Admin* authenticateAdmin(std::string username, std::string password);
     const Customer* findCustomer(std::string id);
     bool purchaseProduct(std::string customerId, std::string productId, int qty);
-    Report getReceipt(std::string customerId) const;
+    Report getReceipt(std::string customerId);
     bool loadAccounts();
     bool saveAccounts();
 };

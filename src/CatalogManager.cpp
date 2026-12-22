@@ -3,6 +3,7 @@
 #include "Report.h"
 #include <fstream>
 #include <iostream>
+#include <sstream>
 
 CatalogManager::CatalogManager()
 {
@@ -129,11 +130,12 @@ bool CatalogManager::updateStock(std::string id, int change)
 {
 
     Product *p = findProduct(id);
-    if(p != nullptr){
-    p->setStockQuantity(change);
+    if (p != nullptr)
+    {
+        p->setStockQuantity(change);
         return true;
-}
-return false;
+    }
+    return false;
 }
 
 Report CatalogManager::lowStockReport()
@@ -187,16 +189,40 @@ bool CatalogManager::loadProducts()
     string line;
     while (getline(inFile, line))
     {
-        cout << line;
+        stringstream fields(line);
+        string id, name, category, price, stock, specs;
+        if (!getline(fields, id, '|') || !getline(fields, name, '|') ||
+            !getline(fields, category, '|') ||
+            !getline(fields, price, '|') ||
+            !getline(fields, stock, '|') ||
+            !getline(fields, specs))
+        {
+
+            cerr << "product data is not full" << endl;
+            continue;
+        }
+        else
+        {
+
+            stringstream fieldSpec(specs);
+            string entry;
+            map<string, string> Productspecs;
+            while (getline(fieldSpec, entry, ';'))
+            {
+                size_t pos = entry.find('=');
+                string key = entry.substr(0, pos);
+                string value = entry.substr(pos + 1);
+                Productspecs.insert_or_assign(key, value);
+            }
+            Product p(
+                id, name, category, stod(price), stoi(stock), Productspecs);
+            this->addProduct(p);
+        }
     }
     return true;
 }
 
 bool CatalogManager::validateProduct(const Product &details)
 {
-    return !details.getName().empty()
-    && !details.getCategory().empty()
-    && !details.getProductId().empty()
-    && details.getStockQuantity() >=0
-    && details.getUnitPrice() >=0;
+    return !details.getName().empty() && !details.getCategory().empty() && !details.getProductId().empty() && details.getStockQuantity() >= 0 && details.getUnitPrice() >= 0;
 };

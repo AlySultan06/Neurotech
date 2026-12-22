@@ -25,5 +25,6 @@ int main()
         catalog.addProduct(product);
     }
 
-    catalog.saveProducts();
+    catalog.loadProducts();
+ 
 }

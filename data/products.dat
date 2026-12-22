@@ -1,12 +1,12 @@
-12|meow meow|46|17
-11|Monitor|43|10
-10|Network card|40|27
-9|CPU cooler|37|20
-8|Computer case|34|13
-7|Power supply|31|6
-6|Graphics card|28|23
-5|Hard disk|25|16
-4|SSD drive|22|9
-3|RAM module|19|26
-2|Motherboard|16|19
-1|Processor|13|12
+12|meow meow|Other|46|17|type=unspecified;note=sample
+11|Monitor|Display|43|10|size=24in;resolution=1920x1080;refresh_rate=75Hz
+10|Network card|Networking|40|27|interface=PCIe;speed=2.5Gbps;wireless=no
+9|CPU cooler|Cooling|37|20|type=air;fan_size=120mm
+8|Computer case|Cases|34|13|form_factor=ATX;side_panel=tempered_glass
+7|Power supply|Power|31|6|wattage=650W;efficiency=80+ Bronze;form_factor=ATX
+6|Graphics card|Graphics|28|23|memory=8GB;interface=PCIe 4.0
+5|Hard disk|Storage|25|16|capacity=2TB;interface=SATA;rpm=7200
+4|SSD drive|Storage|22|9|capacity=1TB;interface=NVMe;form_factor=M.2
+3|RAM module|Memory|19|26|capacity=16GB;type=DDR5;speed=5600MT/s
+2|Motherboard|Motherboards|16|19|form_factor=ATX;socket=AM5;memory=DDR5
+1|Processor|Processors|13|12|socket=AM5;cores=8;threads=16

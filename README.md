@@ -104,6 +104,7 @@ The backend keeps domain types in individual headers under `include/models/`, wi
 | `CompatibilityEngine` | Component specifications and compatibility validation. |
 | `CustomerCheckout` | Registration, authentication, cart checkout with stock validation, returns, and receipts. |
 | `OrderPersistence` | Order history, returns, and data serialization/deserialization. |
+| `StoreBackend` | Owns the catalog, order, checkout, and compatibility modules, and loads/saves them together. |
 | `CliApp` | Console menus, module coordination, and the demonstration workflow. |
 
 The backend contains no user-interface code. The Qt GUI in `gui/` (see [GUI architecture](#gui-architecture)) uses it through `StoreBackend`, and `gui/main.cpp` is the entry point.
@@ -152,8 +153,9 @@ classDiagram
         -unitPrice: double
         -stockQuantity: int
         -specs: map~string,string~
+        -imgsPaths: vector~string~
         +next: Product* = nullptr
-        +Product(productId: string, name: string, category: string, unitPrice: double, stockQuantity: int, specs: map~string,string~)
+        +Product(productId: string, name: string, category: string, unitPrice: double, stockQuantity: int, specs: map~string,string~, imgsPaths: vector~string~ = {})
         +getProductId() string const
         +getName() string const
         +getCategory() string const
@@ -165,6 +167,8 @@ classDiagram
         +setUnitPrice(unitPrice: double) void
         +setStockQuantity(stockQuantity: int) void
         +setSpecifications(specs: map~string,string~) void
+        +getImgsPaths() vector~string~ const
+        +setImgsPaths(imgsPaths: vector~string~) void
     }
 
     class Order {
@@ -206,10 +210,14 @@ classDiagram
         +fieldA: string
         +operation: string
         +fieldB: string
+        +conditionSide: string
+        +conditionField: string
+        +conditionValue: string
         +next: CompatibilityRule*
         +CompatibilityRule(categoryA: const string&, categoryB: const string&, fieldA: const string&, operation: const string&, fieldB: const string&)
         +compare(valueA: const string&, valueB: const string&, reason: string&) bool const
         +trim(text: const string&) string$
+        +toUpper(text: const string&) string$
     }
 
     class Report {
@@ -222,11 +230,13 @@ classDiagram
         -nextProductId: int
         -productsFile: string
         +CatalogManager()
+        +~CatalogManager()
         +addProduct(details: const Product&) string
         +findProduct(id: string) Product*
         +findProduct(id: string) const Product* const
         +updateProduct(id: string, details: const Product&) bool
         +deleteProduct(id: string) bool
+        +getAllProducts() vector~Product~ const
         +updateStock(id: string, change: int) bool
         +lowStockReport() Report
         +loadProducts() bool
@@ -251,7 +261,7 @@ classDiagram
         -clearTable(heads: CompatibilityRule*[]) void
         -insertRule(heads: CompatibilityRule*[], rule: CompatibilityRule*) void
         -readRule(line: const string&, rule: CompatibilityRule*&) bool
-        -getSpecValue(product: const Product&, field: string) string const
+        -getSpecValue(product: const Product&, field: const string&) string const
     }
 
     class CustomerCheckout {
@@ -262,14 +272,21 @@ classDiagram
         -orders: OrderPersistence&
         -accountsFile: string
         +CustomerCheckout(catalog: CatalogManager&, orders: OrderPersistence&)
+        +~CustomerCheckout()
         +registerCustomer(name: string, username: string, password: string) string
         +authenticateCustomer(username: string, password: string) const Customer*
         +authenticateAdmin(username: string, password: string) const Admin*
         +findCustomer(id: string) const Customer*
-        +purchaseProduct(customerId: string, productId: string, qty: int) bool
+        +getAllCustomers() vector~const Customer*~ const
+        +purchaseProduct(customerId: string, cart: const vector~CartItem~&) bool
         +getReceipt(customerId: string) Report
         +loadAccounts() bool
         +saveAccounts() bool
+    }
+
+    class CartItem {
+        +productId: string
+        +quantity: int
     }
 
     class OrderPersistence {
@@ -278,38 +295,74 @@ classDiagram
         -catalog: CatalogManager&
         -ordersFile: string
         +OrderPersistence(catalog: CatalogManager&)
+        +~OrderPersistence()
         +recordOrder(customerId: string, items: const vector~OrderItem~&) string
         +findOrder(orderId: string) Order*
         +returnProduct(customerId: string, orderId: string, productId: string, qty: int) bool
         +getReceipt(customerId: string) Report const
         +countOrders(customerId: string) int
+        +getOrderIds(customerId: string) vector~string~ const
         +hasReturnableOrders(productId: string) bool
         +loadOrders() bool
         +saveOrders() bool
     }
 
+    class StoreBackend {
+        -catalogManager: CatalogManager
+        -orderStore: OrderPersistence
+        -checkoutService: CustomerCheckout
+        -compatibilityEngine: CompatibilityEngine
+        +StoreBackend()
+        +loadAll(problems: string&) bool
+        +saveAll() bool
+        +catalog() CatalogManager&
+        +orders() OrderPersistence&
+        +checkout() CustomerCheckout&
+        +compatibility() CompatibilityEngine&
+    }
+
     class CliApp {
-        -catalog: CatalogManager
-        -compatibility: CompatibilityEngine
-        -orders: OrderPersistence
-        -checkout: CustomerCheckout
+        -backend: StoreBackend
+        -currentUserId: string
+        -isAdmin: bool
+        -cart: vector~CartItem~
         +CliApp()
         +run() int
-        -loadData() bool
-        -saveData() bool
+        -readLine(prompt: const string&) string const
+        -readInt(prompt: const string&, minV: int, maxV: int) int const
+        -readDouble(prompt: const string&) double const
+        -pause() void const
+        -header(title: const string&) void const
         -mainMenu() void
-        -customerMenu(customerId: string) void
+        -login() void
+        -registerAccount() void
+        -customerMenu() void
         -adminMenu() void
-        -handleCompatibility() void
-        -handleDeleteProduct() void
+        -browseProducts() void
+        -viewProduct() void
+        -addToCart() void
+        -viewCart() void
+        -checkout() void
+        -viewReceipt() void
+        -checkCompatibility() void
+        -addProduct() void
+        -editProduct() void
+        -deleteProduct() void
+        -restock() void
+        -lowStock() void
+        -listCustomers() void
+        -printProducts(products: const vector~Product~&) void const
+        -logout() void
     }
 
     User <|-- Admin
     User <|-- Customer
-    CliApp *-- CatalogManager : catalog
-    CliApp *-- CompatibilityEngine : compatibility
-    CliApp *-- CustomerCheckout : checkout
-    CliApp *-- OrderPersistence : orders
+    CliApp *-- StoreBackend : backend
+    StoreBackend *-- CatalogManager : catalogManager
+    StoreBackend *-- OrderPersistence : orderStore
+    StoreBackend *-- CustomerCheckout : checkoutService
+    StoreBackend *-- CompatibilityEngine : compatibilityEngine
+    CliApp ..> CartItem : cart
     CompatibilityEngine --> CatalogManager : catalog
     CompatibilityEngine --> CompatibilityRule : table buckets
     CompatibilityEngine ..> Product : reads specifications
@@ -320,6 +373,7 @@ classDiagram
     CustomerCheckout --> CatalogManager : catalog
     CustomerCheckout --> OrderPersistence : orders
     CustomerCheckout ..> Report : returns
+    CustomerCheckout +-- CartItem
     OrderPersistence --> Order : orderHead
     OrderPersistence --> CatalogManager : catalog
     OrderPersistence ..> OrderItem : records items

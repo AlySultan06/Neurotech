@@ -150,6 +150,7 @@ classDiagram
         +getOrderId() string const
         +getCustomerId() string const
         +getStatus() string const
+        +getOrderItems() vector~OrderItem~ const
         +addItem(item: const OrderItem&) bool
         +returnItem(productId: string, qty: int) bool
         +calculateTotal() double

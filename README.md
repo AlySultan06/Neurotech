@@ -99,6 +99,7 @@ classDiagram
         +getUsername() string const
         +getRole() string const
         +authenticate(password: string) bool
+        +getPassword() string const
     }
 
     class Admin {
@@ -150,7 +151,7 @@ classDiagram
         +getOrderId() string const
         +getCustomerId() string const
         +getStatus() string const
-        +getOrderItems() vector~OrderItem~ const
+        +getOrderItems() const vector~OrderItem~& const
         +addItem(item: const OrderItem&) bool
         +returnItem(productId: string, qty: int) bool
         +calculateTotal() double
@@ -176,8 +177,13 @@ classDiagram
     class CompatibilityRule {
         +categoryA: string
         +categoryB: string
-        +specField: string
-        +next: CompatibilityRule* = nullptr
+        +fieldA: string
+        +operation: string
+        +fieldB: string
+        +next: CompatibilityRule*
+        +CompatibilityRule(categoryA: const string&, categoryB: const string&, fieldA: const string&, operation: const string&, fieldB: const string&)
+        +compare(valueA: const string&, valueB: const string&, reason: string&) bool const
+        +trim(text: const string&) string$
     }
 
     class Report {
@@ -203,14 +209,22 @@ classDiagram
     }
 
     class CompatibilityEngine {
+        -TABLE_SIZE: int = 31$
+        -table: CompatibilityRule*[31]
         -catalog: const CatalogManager&
-        -ruleHead: CompatibilityRule*
         -rulesFile: string
-        +CompatibilityEngine(catalog: CatalogManager&)
-        +checkCompatibility(idA: string, idB: string, reason: string&) bool
+        -rulesLoaded: bool
+        +CompatibilityEngine(catalog: const CatalogManager&, file: string = "data/compatibility.dat")
+        +~CompatibilityEngine()
+        +checkCompatibility(idA: string, idB: string, reason: string&) bool const
         +loadRules() bool
         +saveRules() bool
-        -findRule(categoryA: string, categoryB: string) const CompatibilityRule*
+        +hasLoadedRules() bool const
+        +printTable() void const
+        -hashPair(categoryA: const string&, categoryB: const string&) int const
+        -clearTable(heads: CompatibilityRule*[]) void
+        -insertRule(heads: CompatibilityRule*[], rule: CompatibilityRule*) void
+        -readRule(line: const string&, rule: CompatibilityRule*&) bool
         -getSpecValue(product: const Product&, field: string) string const
     }
 
@@ -221,13 +235,13 @@ classDiagram
         -catalog: CatalogManager&
         -orders: OrderPersistence&
         -accountsFile: string
-        +CustomerCheckout(catalog: CatalogManager&)
+        +CustomerCheckout(catalog: CatalogManager&, orders: OrderPersistence&)
         +registerCustomer(name: string, username: string, password: string) string
         +authenticateCustomer(username: string, password: string) const Customer*
         +authenticateAdmin(username: string, password: string) const Admin*
         +findCustomer(id: string) const Customer*
         +purchaseProduct(customerId: string, productId: string, qty: int) bool
-        +getReceipt(customerId: string) Report const
+        +getReceipt(customerId: string) Report
         +loadAccounts() bool
         +saveAccounts() bool
     }
@@ -271,7 +285,7 @@ classDiagram
     CliApp *-- CustomerCheckout : checkout
     CliApp *-- OrderPersistence : orders
     CompatibilityEngine --> CatalogManager : catalog
-    CompatibilityEngine --> CompatibilityRule : ruleHead
+    CompatibilityEngine --> CompatibilityRule : table buckets
     CompatibilityEngine ..> Product : reads specifications
     CatalogManager --> Product : productHead
     CatalogManager ..> Report : creates
@@ -321,7 +335,6 @@ store_management_system/
     ├── CompatibilityRule.cpp
     ├── CustomerCheckout.cpp
     ├── OrderPersistence.cpp
-    ├── Report.cpp
     └── models/
         ├── Admin.cpp
         ├── Customer.cpp

@@ -1,0 +1,15 @@
+NEXT_ID|7
+ORDER|O1|C1501|Completed
+ITEM|1|Processor|13.00|1|0
+ITEM|2|Motherboard|16.00|1|0
+ORDER|O2|C1502|Partially Returned
+ITEM|3|RAM module|19.00|4|1
+ORDER|O3|C1501|Completed
+ITEM|4|SSD drive|22.00|2|0
+ORDER|O4|C1503|Returned
+ITEM|11|Monitor|43.00|1|1
+ORDER|O5|C1502|Completed
+ITEM|6|Graphics card|28.00|1|0
+ITEM|7|Power supply|31.00|1|0
+ORDER|O6|C1503|Completed
+ITEM|9|CPU cooler|37.00|2|0

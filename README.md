@@ -196,16 +196,18 @@ classDiagram
         -nextProductId: int
         -productsFile: string
         +CatalogManager()
+        +~CatalogManager()
         +addProduct(details: const Product&) string
         +findProduct(id: string) Product*
         +findProduct(id: string) const Product* const
         +updateProduct(id: string, details: const Product&) bool
         +deleteProduct(id: string) bool
-        +updateStock(id: string, change: int) bool
-        +lowStockReport() Report
+        +updateStock(id: string, change: int) bool  %% signed delta
+        +lowStockReport(threshold: int = 5) Report
         +loadProducts() bool
         +saveProducts() bool
         -validateProduct(details: const Product&) bool
+        -clearProducts() void
     }
 
     class CompatibilityEngine {
@@ -236,14 +238,19 @@ classDiagram
         -orders: OrderPersistence&
         -accountsFile: string
         +CustomerCheckout(catalog: CatalogManager&, orders: OrderPersistence&)
+        +~CustomerCheckout()
         +registerCustomer(name: string, username: string, password: string) string
         +authenticateCustomer(username: string, password: string) const Customer*
         +authenticateAdmin(username: string, password: string) const Admin*
         +findCustomer(id: string) const Customer*
         +purchaseProduct(customerId: string, productId: string, qty: int) bool
+        +returnProduct(customerId: string, orderId: string, productId: string, qty: int) bool
         +getReceipt(customerId: string) Report
         +loadAccounts() bool
         +saveAccounts() bool
+        -findCustomerNode(id: const string&) Customer*
+        -clearAccounts() void
+        -addDefaultAdmin() void
     }
 
     class OrderPersistence {
@@ -252,11 +259,13 @@ classDiagram
         -catalog: CatalogManager&
         -ordersFile: string
         +OrderPersistence(catalog: CatalogManager&)
+        +~OrderPersistence()
         +recordOrder(customerId: string, items: const vector~OrderItem~&) string
         +findOrder(orderId: string) Order*
         +returnProduct(customerId: string, orderId: string, productId: string, qty: int) bool
         +getReceipt(customerId: string) Report const
         +countOrders(customerId: string) int
+        +getOrderIds(customerId: string) vector~string~ const
         +hasReturnableOrders(productId: string) bool
         +loadOrders() bool
         +saveOrders() bool
@@ -351,7 +360,7 @@ The design is limited to **four persistent data files**:
 | File | Intended contents |
 |---|---|
 | `data/products.dat` | Product records, prices, stock quantities, and component specifications. |
-| `data/customers.dat` | Fictional customer and account records used by the application. |
+| `data/customers.dat` | Fictional customer and admin accounts (`ROLE,id,name,username,password`). A default admin (`admin` / `admin123`) is created if none exists. |
 | `data/orders.dat` | Order items, customer links, and order/return state. |
 | `data/compatibility.dat` | Compatibility rules or component compatibility data. |
 

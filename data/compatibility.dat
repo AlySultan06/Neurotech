@@ -1,0 +1,8 @@
+# categoryA|categoryB|fieldA|operation|fieldB
+Processor|Motherboard|socket|EQ|socket
+Motherboard|RAM|memoryType|EQ|memoryType
+Case|Motherboard|supportedFormFactors|CONTAINS|formFactor
+Case|Power|supportedPsuForms|CONTAINS|formFactor
+Case|Graphics|maxGpuLengthMm|GTE|lengthMm
+Power|Graphics|wattageW|GTE|minPsuW
+Cooling|Processor|supportedSockets|CONTAINS|socket

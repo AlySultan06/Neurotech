@@ -17,7 +17,7 @@ public:
     std::string getOrderId() const;
     std::string getCustomerId() const;
     std::string getStatus() const;
-    const std::vector<OrderItem>& Order::getOrderItems() const;
+    const std::vector<OrderItem>& getOrderItems() const;
     bool addItem(const OrderItem& item);
     bool returnItem(std::string productId, int qty);
     double calculateTotal();

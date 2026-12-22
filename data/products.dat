@@ -1,12 +1,12 @@
-12|meow meow|Other|46|17|type=unspecified;note=sample
+12|Wireless keyboard|Peripherals|46|17|type=keyboard;layout=US
 11|Monitor|Display|43|10|size=24in;resolution=1920x1080;refresh_rate=75Hz
 10|Network card|Networking|40|27|interface=PCIe;speed=2.5Gbps;wireless=no
-9|CPU cooler|Cooling|37|20|type=air;fan_size=120mm
-8|Computer case|Cases|34|13|form_factor=ATX;side_panel=tempered_glass
-7|Power supply|Power|31|6|wattage=650W;efficiency=80+ Bronze;form_factor=ATX
-6|Graphics card|Graphics|28|23|memory=8GB;interface=PCIe 4.0
+9|CPU cooler|Cooling|37|20|type=air;fan_size=120mm;supportedSockets=AM4,AM5
+8|Computer case|Case|34|13|supportedFormFactors=ATX,MATX,ITX;supportedPsuForms=ATX;maxGpuLengthMm=320;side_panel=tempered_glass
+7|Power supply|Power|31|3|wattageW=650;efficiency=80+ Bronze;formFactor=ATX
+6|Graphics card|Graphics|28|23|memory=8GB;lengthMm=300;minPsuW=550
 5|Hard disk|Storage|25|16|capacity=2TB;interface=SATA;rpm=7200
 4|SSD drive|Storage|22|9|capacity=1TB;interface=NVMe;form_factor=M.2
-3|RAM module|Memory|19|26|capacity=16GB;type=DDR5;speed=5600MT/s
-2|Motherboard|Motherboards|16|19|form_factor=ATX;socket=AM5;memory=DDR5
-1|Processor|Processors|13|12|socket=AM5;cores=8;threads=16
+3|RAM module|RAM|19|26|capacityGb=16;memoryType=DDR5;speed=5600MT/s
+2|Motherboard|Motherboard|16|19|formFactor=ATX;socket=AM5;memoryType=DDR5
+1|Processor|Processor|13|12|socket=AM5;cores=8;threads=16

@@ -59,7 +59,25 @@ OrderPersistence::OrderPersistence(CatalogManager& catalog)
     : orderHead(nullptr),
       nextOrderId(1),
       catalog(catalog),
-      ordersFile("orders.dat") {}
+      ordersFile("data/orders.dat") {}
+
+OrderPersistence::~OrderPersistence() {
+    while (orderHead != nullptr) {
+        Order* next = orderHead->next;
+        delete orderHead;
+        orderHead = next;
+    }
+}
+
+std::vector<std::string> OrderPersistence::getOrderIds(std::string customerId) const {
+    std::vector<std::string> ids;
+    for (const Order* current = orderHead; current != nullptr; current = current->next) {
+        if (current->getCustomerId() == customerId) {
+            ids.push_back(current->getOrderId());
+        }
+    }
+    return ids;
+}
 
 std::string OrderPersistence::recordOrder(std::string customerId, const std::vector<OrderItem>& items) { // create a new Order node
     if (customerId.empty() || items.empty()) { // check if id or list of items are empty and stop at the begining

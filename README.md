@@ -301,31 +301,28 @@ classDiagram
         +saveOrders() bool
     }
 
-    class CartItem {
-        +productId: string
-        +quantity: int
-    }
-
-    class StoreBackend {
-        -catalogManager: CatalogManager
-        -orderStore: OrderPersistence
-        -checkoutService: CustomerCheckout
-        -compatibilityEngine: CompatibilityEngine
-        +StoreBackend()
-        +loadAll(problems: string&) bool
-        +saveAll() bool
-        +catalog() CatalogManager&
-        +orders() OrderPersistence&
-        +checkout() CustomerCheckout&
-        +compatibility() CompatibilityEngine&
+    class CliApp {
+        -backend: StoreBackend
+        -currentUserId: string
+        -isAdmin: bool
+        -cart: vector~CustomerCheckout.CartItem~
+        +CliApp()
+        +run() int
+        -mainMenu() void
+        -login() void
+        -registerAccount() void
+        -customerMenu() void
+        -adminMenu() void
+        -browseProducts() void
+        -addToCart() void
+        -checkout() void
+        -checkCompatibility() void
     }
 
     User <|-- Admin
     User <|-- Customer
-    StoreBackend *-- CatalogManager : catalogManager
-    StoreBackend *-- OrderPersistence : orderStore
-    StoreBackend *-- CustomerCheckout : checkoutService
-    StoreBackend *-- CompatibilityEngine : compatibilityEngine
+    CliApp *-- StoreBackend : backend
+    CliApp ..> CustomerCheckout.CartItem : cart
     CompatibilityEngine --> CatalogManager : catalog
     CompatibilityEngine --> CompatibilityRule : table buckets
     CompatibilityEngine ..> Product : reads specifications
